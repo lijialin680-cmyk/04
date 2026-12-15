@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#051018">
+  <meta name="description" content="STICK SMASH 火柴人羽球：横屏 2D 街机羽球。支持本地双人对战与单人人机对战。">
+  <title>STICK SMASH · 火柴人羽球 · 校徽版 v1.2</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23061620'/%3E%3Ccircle cx='38' cy='24' r='10' fill='%23ffd84d'/%3E%3Cpath d='M30 28 12 46l7 2 3-7 8-2z' fill='%23f5efdc'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css?v=play-20261215">
+</head>
+<body>
+  <div class="bg-aura" aria-hidden="true"></div>
+
+  <main id="stage" data-screen="menu" aria-label="STICK SMASH 火柴人羽球">
+    <canvas id="game" width="1280" height="720" role="img" aria-label="霓虹室内羽毛球场，两名火柴人正在进行比赛"></canvas>
+
+    <!-- 游戏内计分板 -->
+    <div id="hud" class="hud" aria-label="记分牌">
+      <div class="score-card side-left">
+        <div class="score-meta">
+          <span class="dot p1"></span>
+          <span class="score-name" id="hudName0">你</span>
+          <span class="serve-tag" id="serveTag0">发球</span>
+        </div>
+        <div class="score-number" id="score0">0</div>
+        <div class="score-note" id="note0"></div>
+      </div>
+      <div class="hud-center">
+        <div class="hud-mode" id="hudMode">人机对战 · 普通难度</div>
+        <div class="hud-rally" id="hudRally">本回合 0 拍</div>
+        <div class="hud-actions">
+          <button type="button" class="icon-btn small js-sound" aria-label="切换声音" title="声音 (M)"></button>
+          <button type="button" class="icon-btn small" id="pauseBtn" aria-label="暂停比赛" title="暂停 (Esc)"></button>
+        </div>
+      </div>
+      <div class="score-card side-right">
+        <div class="score-meta">
+          <span class="serve-tag" id="serveTag1">发球</span>
+          <span class="score-name" id="hudName1">电脑</span>
+          <span class="dot p2"></span>
+        </div>
+        <div class="score-number" id="score1">0</div>
+        <div class="score-note" id="note1"></div>
+      </div>
+    </div>
+
+    <!-- 得分横幅 -->
+    <div id="banner" class="banner" aria-hidden="true">
+      <div class="banner-kicker" id="bannerKicker">POINT</div>
+      <div class="banner-title" id="bannerTitle">得分！</div>
+      <div class="banner-sub" id="bannerSub">落地得分</div>
+    </div>
+
+    <!-- 游戏内按键提示 -->
+    <div id="controlsBar" class="controls-bar" aria-hidden="true">
+      <div class="controls-side p1">
+        <span class="dot p1"></span>
+        <span class="controls-name">P1</span>
+        <span class="controls-hint"><kbd>W</kbd>跳 <span class="sep">·</span> <kbd>A</kbd><kbd>D</kbd>移动 <span class="sep">·</span> <kbd>S</kbd>击球</span>
+      </div>
+      <div class="controls-side p2" id="controlsP2">
+        <span class="controls-hint"><kbd>↑</kbd>跳 <span class="sep">·</span> <kbd>←</kbd><kbd>→</kbd>移动 <span class="sep">·</span> <kbd>↓</kbd>击球</span>
+        <span class="controls-name">P2</span>
+        <span class="dot p2"></span>
+      </div>
+    </div>
+
+    <div id="live" class="sr-only" aria-live="polite"></div>
+
+    <!-- 主菜单 -->
+    <section id="menu" class="screen menu" aria-labelledby="menuTitle">
+      <div class="menu-panel">
+        <div class="menu-main">
+          <div class="eyebrow">
+            <span class="eyebrow-dash"></span>
+            2D 街机羽球
+            <span class="eyebrow-dot">·</span>
+            本地双人 / 人机对战
+          </div>
+
+          <div class="brand-row">
+            <h1 id="menuTitle" class="brand">STICK <span>SMASH</span></h1>
+            <div class="brand-cn">
+              <span class="brand-cn-main">火柴人羽球</span>
+              <span class="brand-cn-tag">每一拍，都算数。</span>
+            </div>
+          </div>
+
+          <p class="lede">起跳、挥拍、跳杀。单挑电脑，或者把键盘交给朋友，来一场先到 11 分的羽球对决。</p>
+
+          <div class="modes" role="group" aria-label="选择对战模式">
+            <button type="button" class="mode-card is-selected" data-mode="ai" aria-pressed="true">
+              <span class="mode-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="8" y="13" width="24" height="22" rx="7"/>
+                  <path d="M15 23h.01M25 23h.01" stroke-width="4.2"/>
+                  <path d="M18 29h5M20 13V8M8 24H4M32 20h5v9h-5"/>
+                  <path d="M38 33l3 5M41 33l-3 5" stroke-width="2.2"/>
+                </svg>
+              </span>
+              <span class="mode-text">
+                <span class="mode-name">人机对战</span>
+                <span class="mode-sub">单人挑战电脑</span>
+              </span>
+              <span class="mode-check" aria-hidden="true">
+                <svg viewBox="0 0 16 16"><path d="M3.2 8.4 6.5 11.5 12.8 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </button>
+
+            <button type="button" class="mode-card" data-mode="2p" aria-pressed="false">
+              <span class="mode-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="14" cy="13" r="4"/>
+                  <path d="M14 18v11M14 21l-5 6M14 21l5 5M14 29l-4 10M14 29l4 10"/>
+                  <circle cx="34" cy="13" r="4"/>
+                  <path d="M34 18v11M34 21l5 6M34 21l-5 5M34 29l4 10M34 29l-4 10"/>
+                  <path d="M20 25h8" stroke-dasharray="2 4" stroke-width="2.2"/>
+                </svg>
+              </span>
+              <span class="mode-text">
+                <span class="mode-name">双人对战</span>
+                <span class="mode-sub">同一台电脑 · 一决高下</span>
+              </span>
+              <span class="mode-check" aria-hidden="true">
+                <svg viewBox="0 0 16 16"><path d="M3.2 8.4 6.5 11.5 12.8 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </button>
+          </div>
+
+          <div class="menu-row">
+            <div class="difficulty-wrap" id="difficultyWrap">
+              <span class="field-label">电脑难度</span>
+              <div class="segmented" id="difficulty" role="group" aria-label="电脑难度">
+                <button type="button" data-diff="easy">轻松</button>
+                <button type="button" data-diff="normal" class="is-selected" aria-pressed="true">普通</button>
+                <button type="button" data-diff="hard">困难</button>
+              </div>
+            </div>
+            <button type="button" id="startBtn" class="btn btn-primary">
+              开始比赛
+              <span class="btn-key">Enter ↵</span>
+            </button>
+          </div>
+
+          <p class="menu-note" id="modeNote">单人模式：方向键也能操控你控制的球员。</p>
+        </div>
+
+        <aside class="menu-side" aria-label="操作指南">
+          <div class="side-head">
+            <span class="side-title">操作指南</span>
+            <span class="side-tag">HOW TO PLAY</span>
+          </div>
+
+          <div class="control-group p1">
+            <div class="control-title">
+              <span class="dot p1"></span>
+              <span>玩家 1</span>
+              <span class="control-side">左侧球场</span>
+            </div>
+            <div class="keys-row">
+              <div class="key-item"><kbd>W</kbd><span>跳跃</span></div>
+              <div class="key-item"><span class="kbd-pair"><kbd>A</kbd><kbd>D</kbd></span><span>左右移动</span></div>
+              <div class="key-item"><kbd>S</kbd><span>击球</span></div>
+            </div>
+          </div>
+
+          <div class="control-group p2">
+            <div class="control-title">
+              <span class="dot p2"></span>
+              <span>玩家 2</span>
+              <span class="control-side">右侧球场</span>
+            </div>
+            <div class="keys-row">
+              <div class="key-item"><kbd>↑</kbd><span>跳跃</span></div>
+              <div class="key-item"><span class="kbd-pair"><kbd>←</kbd><kbd>→</kbd></span><span>左右移动</span></div>
+              <div class="key-item"><kbd>↓</kbd><span>击球</span></div>
+            </div>
+          </div>
+
+          <p class="side-note-inline">单人模式下，方向键也能操控玩家 1。</p>
+
+          <div class="side-divider"></div>
+
+          <div class="tips">
+            <div class="tip">
+              <span class="tip-no">01</span>
+              <div class="tip-body">
+                <strong>跳起来，打高点</strong>
+                <p>跳到空中、在较高位置击中球，会自动打出跳杀。</p>
+              </div>
+            </div>
+            <div class="tip">
+              <span class="tip-no">02</span>
+              <div class="tip-body">
+                <strong>朝网移动时击球 → 平抽</strong>
+                <p>按住朝球网的方向再击球，球速更快、弧线更平。</p>
+              </div>
+            </div>
+            <div class="tip">
+              <span class="tip-no">03</span>
+              <div class="tip-body">
+                <strong>原地或后退击球 → 高远球</strong>
+                <p>把球挑到对手后场，争取回位时间；击球点太低时会自动挑高。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="side-rules">
+            <div class="rules-head">得分与发球</div>
+            <div class="rule-line">每回合由得分方发球，按击球键发球。</div>
+            <div class="rule-line">球落在对方半场，或对手回球出界 / 下网，你得 1 分。</div>
+            <div class="rule-line">先到 11 分且领先 2 分获胜；14 平后先到 15 分。</div>
+          </div>
+
+          <div class="side-foot">
+            <span>本地双人</span>
+            <span>三档电脑难度</span>
+            <span>离线可玩</span>
+          </div>
+        </aside>
+      </div>
+
+      <div class="menu-foot">
+        <div class="sound-inline">
+          <button type="button" class="icon-btn js-sound" aria-label="切换声音" title="声音 (M)"></button>
+          <span>音效</span>
+        </div>
+        <span class="menu-credit">STICK SMASH <span>·</span> 校徽版 v1.2 <span>·</span> 湖州一中 × 亳州黉学</span>
+      </div>
+    </section>
+
+    <!-- 暂停 -->
+    <section id="pause" class="screen overlay hidden" aria-labelledby="pauseTitle">
+      <div class="modal pause-modal">
+        <div class="modal-kicker">PAUSED</div>
+        <h2 id="pauseTitle" class="modal-title">比赛暂停</h2>
+        <p class="modal-sub" id="pauseScore">深呼吸。想好下一拍怎么打。</p>
+
+        <div class="pause-controls">
+          <div class="pause-control-row">
+            <span class="dot p1"></span><strong>玩家 1</strong>
+            <span><kbd>W</kbd> 跳</span><span><kbd>A</kbd><kbd>D</kbd> 移动</span><span><kbd>S</kbd> 击球</span>
+          </div>
+          <div class="pause-control-row">
+            <span class="dot p2"></span><strong>玩家 2</strong>
+            <span><kbd>↑</kbd> 跳</span><span><kbd>←</kbd><kbd>→</kbd> 移动</span><span><kbd>↓</kbd> 击球</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="resumeBtn" class="btn btn-primary">继续比赛 <span class="btn-key">Esc</span></button>
+          <button type="button" id="restartBtn" class="btn btn-ghost">重新开始 <span class="btn-key">R</span></button>
+          <button type="button" id="quitBtn" class="btn btn-ghost">返回主菜单</button>
+        </div>
+        <p class="modal-footnote">提示：Esc / P 继续，R 重新开始。</p>
+      </div>
+    </section>
+
+    <!-- 结算 -->
+    <section id="result" class="screen overlay hidden" aria-labelledby="resultTitle">
+      <div class="modal result-modal">
+        <div class="modal-kicker" id="resultKicker">MATCH OVER</div>
+        <h2 id="resultTitle" class="modal-title result-title">你赢了！</h2>
+        <p class="modal-sub" id="resultSub">人机对战 · 普通难度</p>
+
+        <div class="result-score">
+          <div class="result-side p1">
+            <span class="result-name" id="resultName0">你</span>
+            <strong id="resultScore0">11</strong>
+          </div>
+          <span class="result-colon">:</span>
+          <div class="result-side p2">
+            <span class="result-name" id="resultName1">电脑</span>
+            <strong id="resultScore1">6</strong>
+          </div>
+        </div>
+
+        <div class="result-stats">
+          <div class="stat">
+            <span>最长回合</span>
+            <strong id="statRally">0 拍</strong>
+          </div>
+          <div class="stat">
+            <span>跳杀次数</span>
+            <strong id="statSmash">0 : 0</strong>
+          </div>
+          <div class="stat">
+            <span>总回合数</span>
+            <strong id="statRallies">0</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="againBtn" class="btn btn-primary">再来一局 <span class="btn-key">Enter</span></button>
+          <button type="button" id="menuBtn" class="btn btn-ghost">返回主菜单 <span class="btn-key">Esc</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="rotateHint" class="rotate-hint" aria-hidden="true">
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="22" y="10" width="22" height="38" rx="5"/>
+      <path d="M29 43h8"/>
+      <path d="M12 24a22 22 0 0 1 6-9M9 18v7h7"/>
+    </svg>
+    <strong>请旋转设备，横屏游玩</strong>
+    <span>STICK SMASH 需要横屏与键盘</span>
+  </div>
+
+  <script src="js/core.js?v=play-20261215"></script>
+  <script src="js/render.js?v=play-20261215"></script>
+  <script src="js/game.js?v=play-20261215"></script>
+</body>
+</html>
